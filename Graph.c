@@ -7,10 +7,10 @@
 // Graph - Using a list of adjacency lists representation
 //
 
-// Student Name :
-// Student Number :
-// Student Name :
-// Student Number :
+// Student Name : Margarida Simões Pinheiro
+// Student Number : 125011
+// Student Name : Miguel Soares Sousa
+// Student Number : 125624
 
 /*** COMPLETE THE GraphGetSetAdjacentsTo FUNCTION */
 /*** COMPLETE THE GraphComputeVertexWeights FUNCTION ***/
@@ -377,9 +377,23 @@ IndicesSet* GraphGetSetAdjacentsTo(const Graph* g, unsigned int v) {
 
   IndicesSet* adjacents_set = IndicesSetCreateEmpty(g->indicesRange);
 
-  //
-  // TO BE COMPLETED
-  //
+  struct _Vertex search_dummy;
+  search_dummy.id = v;
+
+  if ( ListSearch(g->verticesList, &search_dummy) == -1 ) { return adjacents_set; }
+
+  struct _Vertex* vertex_ptr = (struct _Vertex*) ListGetCurrentItem(g->verticesList);
+
+  List* edges = vertex_ptr->edgesList;
+
+  if(ListIsEmpty(edges) == 0) {
+    ListMoveToHead(edges);
+    int i = 0;
+    for (; i < ListGetSize(edges); ListMoveToNext(edges), i++ ) {
+      struct _Edge* e = (struct _Edge*) ListGetCurrentItem(edges);
+      IndicesSetAdd(adjacents_set, e->adjVertex);
+    }
+  }
 
   return adjacents_set;
 }

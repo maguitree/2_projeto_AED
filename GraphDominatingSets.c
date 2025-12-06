@@ -6,10 +6,10 @@
 // GraphDominatingSets - Computing Vertex Dominating Sets for UNDIRECTED graphs
 //
 
-// Student Name :
-// Student Number :
-// Student Name :
-// Student Number :
+// Student Name : Margarida Simões Pinheiro
+// Student Number : 125011
+// Student Name : Miguel Soares Sousa
+// Student Number : 125624
 
 /*** COMPLETE THE GraphIsDominatingSet FUNCTION ***/
 /*** COMPLETE THE GraphMinDominatingSet FUNCTION ***/
@@ -39,32 +39,106 @@ int GraphIsDominatingSet(const Graph* g, IndicesSet* vertSet) {
   assert(GraphIsDigraph(g) == 0);
   assert(IndicesSetIsEmpty(vertSet) == 0);
 
-  //
-  // TO BE COMPLETED
-  //
+  IndicesSet* allVertices = GraphGetSetVertices(g);
+  
+  if (IndicesSetIsEmpty(allVertices)) {
+      IndicesSetDestroy(&allVertices);
+      return 1; 
+  }
 
-  return 0;
+  int v = IndicesSetGetFirstElem(allVertices);
+
+  while (v != -1) {
+    if (IndicesSetContains(vertSet, v)) {
+      v = IndicesSetGetNextElem(allVertices);
+      continue; 
+    }
+
+    IndicesSet* neighbors = GraphGetSetAdjacentsTo(g, v);
+    
+    int coveredByNeighbor = 0;
+    int neighbor = IndicesSetGetFirstElem(neighbors);
+    
+    while (neighbor != -1) {
+      if (IndicesSetContains(vertSet, neighbor)) {
+        coveredByNeighbor = 1;
+        break; 
+      }
+      neighbor = IndicesSetGetNextElem(neighbors);
+    }
+
+    IndicesSetDestroy(&neighbors);
+
+    if (!coveredByNeighbor) {
+      IndicesSetDestroy(&allVertices);
+      return 0; 
+    }
+
+    v = IndicesSetGetNextElem(allVertices);
+  }
+
+  IndicesSetDestroy(&allVertices);
+  return 1; 
 }
 
-//
-// TO BE COMPLETED
-//
-// Compute a MIN VERTEX DOMINATING SET of the graph
-// using an EXHAUSTIVE SEARCH approach
-// Return the/a dominating set
-//
+static void _minDomRecursive(const Graph* g, int* all_vertices_ids, int numVertices, 
+                             int currentIdx, IndicesSet* currentSet, IndicesSet** bestSet) {
+  
+  if (IndicesSetGetNumElems(currentSet) >= IndicesSetGetNumElems(*bestSet)) {
+    return;
+  }
+
+  if (currentIdx == numVertices) {
+    
+    if (IndicesSetIsEmpty(currentSet)) {
+        return;
+    }
+
+    if (GraphIsDominatingSet(g, currentSet)) {
+      IndicesSetDestroy(bestSet);
+      *bestSet = IndicesSetCreateCopy(currentSet);
+    }
+    return;
+  }
+
+  int vertexID = all_vertices_ids[currentIdx];
+
+  IndicesSetAdd(currentSet, vertexID);
+  _minDomRecursive(g, all_vertices_ids, numVertices, currentIdx + 1, currentSet, bestSet);
+
+  IndicesSetRemove(currentSet, vertexID); 
+
+  _minDomRecursive(g, all_vertices_ids, numVertices, currentIdx + 1, currentSet, bestSet);
+}
+
+
 IndicesSet* GraphComputeMinDominatingSet(const Graph* g) {
   assert(g != NULL);
   assert(GraphIsDigraph(g) == 0);
 
-  //
-  // TO BE COMPLETED
-  //
+  unsigned int numVertices = GraphGetNumVertices(g);
+  
+  int* all_vertices_ids = (int*) malloc(numVertices * sizeof(int));
+  if (all_vertices_ids == NULL) abort();
+  
+  IndicesSet* allVerticesSet = GraphGetSetVertices(g);
+  int v = IndicesSetGetFirstElem(allVerticesSet);
+  int i = 0;
+  while(v != -1) {
+    all_vertices_ids[i++] = v;
+    v = IndicesSetGetNextElem(allVerticesSet);
+  }
+  
+  IndicesSet* bestSet = IndicesSetCreateCopy(allVerticesSet); 
+  IndicesSet* currentSet = IndicesSetCreateEmpty(GraphGetVertexRange(g));
 
-  // Change this according to your algorithm
-  IndicesSet* result = IndicesSetCreateEmpty(GraphGetVertexRange(g));
+  _minDomRecursive(g, all_vertices_ids, numVertices, 0, currentSet, &bestSet);
 
-  return result;
+  free(all_vertices_ids);
+  IndicesSetDestroy(&allVerticesSet);
+  IndicesSetDestroy(&currentSet);
+
+  return bestSet;
 }
 
 //
