@@ -398,14 +398,39 @@ double* GraphComputeVertexWeights(const Graph* g) {
   double* weightsArray = malloc(g->indicesRange * sizeof(double));
   if (weightsArray == NULL) abort();
 
+  // Verify if the graph is undirected
+  assert(!g->isDigraph);
+
   // Fill with -1 to signal no vertex
   for (unsigned int v = 0; v < g->indicesRange; v++) {
     weightsArray[v] = -1.0;
   }
 
-  //
-  // TO BE COMPLETED
-  //
+  ListMoveToHead(g->verticesList);
+
+  // Iterate through each vertex
+  for (unsigned int i = 0; i < g->numVertices; i++) {
+
+    struct _Vertex *v = (struct _Vertex*)ListGetCurrentItem(g->verticesList);
+
+    weightsArray[v->id] = 0;
+
+    ListMoveToHead(v->edgesList);
+
+    // Verify if edges have weights
+    if (!g->isWeighted) weightsArray[v->id] = (double)v->outDegree;
+
+    // Sum weight of edges
+    else {
+      for (unsigned int j = 0; j < ListGetSize(v->edgesList); j++) {
+        struct _Edge *e =  (struct _Edge*)ListGetCurrentItem(v->edgesList);
+        weightsArray[v->id] += e->weight;
+        ListMoveToNext(v->edgesList);
+      }
+    }
+
+    ListMoveToNext(g->verticesList);
+  }
 
   return weightsArray;
 }
