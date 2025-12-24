@@ -262,9 +262,44 @@ Graph* GraphGetSubgraph(const Graph* g, IndicesSet* vertSet) {
   // The "empty" subgraph
   Graph* new = GraphCreateEmpty(g->indicesRange, g->isDigraph, g->isWeighted);
 
-  //
-  // TO BE COMPLETED
-  //
+  // Add Vertex if in vertSet
+  for (uint16_t i = 0; i < g->indicesRange; i++) {
+    if (IndicesSetContains(vertSet, i)) GraphAddVertex(new, i);
+  }
+
+  ListMoveToHead(g->verticesList);
+
+  // Iterate over g vertexes
+  for (unsigned int i = 0; i < g->numVertices; i++) {
+    struct _Vertex *vertex = (struct _Vertex*)ListGetCurrentItem(g->verticesList);
+
+    // Verify iv vertex is in vertSet
+    if (IndicesSetContains(vertSet, vertex->id)) {
+      ListMoveToHead(vertex->edgesList);
+
+      for (unsigned int j = 0; j < ListGetSize(vertex->edgesList); j++) {
+        struct _Edge *edge = (struct _Edge*)ListGetCurrentItem(vertex->edgesList);
+
+        // Add edge if adjacent Vertex in VertSet
+        if (IndicesSetContains(vertSet, edge->adjVertex)) {
+          // Add weighted
+          if (g->isWeighted) {
+            GraphAddWeightedEdge(new, vertex->id, edge->adjVertex, edge->weight);
+          }
+
+          // Add non-weighted
+          else {
+            GraphAddEdge(new, vertex->id, edge->adjVertex);
+          }
+        }
+
+        ListMoveToNext(vertex->edgesList);
+      }
+
+    }
+
+    ListMoveToNext(g->verticesList);
+  }
 
   GraphCheckInvariants(new);
 
