@@ -277,7 +277,7 @@ Graph* GraphGetSubgraph(const Graph* g, IndicesSet* vertSet) {
     if (IndicesSetContains(vertSet, vertex->id)) {
       ListMoveToHead(vertex->edgesList);
 
-      for (unsigned int j = 0; j < ListGetSize(vertex->edgesList); j++) {
+      for (unsigned int j = 0; j < (unsigned int) ListGetSize(vertex->edgesList); j++) {
         struct _Edge *edge = (struct _Edge*)ListGetCurrentItem(vertex->edgesList);
 
         // Add edge if adjacent Vertex in VertSet
@@ -471,7 +471,7 @@ double* GraphComputeVertexWeights(const Graph* g) {
 
     // Sum weight of edges
     else {
-      for (unsigned int j = 0; j < ListGetSize(v->edgesList); j++) {
+      for (unsigned int j = 0; j < (unsigned int)ListGetSize(v->edgesList); j++) {
         struct _Edge *e =  (struct _Edge*)ListGetCurrentItem(v->edgesList);
         weightsArray[v->id] += e->weight;
         ListMoveToNext(v->edgesList);

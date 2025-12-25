@@ -1,11 +1,13 @@
 #include <stdio.h>
-#include <time.h>
 #include <stdlib.h>
+#include <time.h>
 #include "Graph.h"
 #include "GraphDominatingSets.h"
 
 int main() {
-    printf("Vertices;Tempo(s)\n");
+    srand(time(NULL)); 
+
+    printf("Vertices;TempoNormal(s);TempoPesos(s)\n");
     
     for (int n = 5; n <= 25; n++) {
         
@@ -17,16 +19,22 @@ int main() {
             }
         }
 
+        // Medir Tempo 1 (Normal)
         clock_t inicio = clock();
-        
-        IndicesSet* result = GraphComputeMinDominatingSet(g);
-        
+        IndicesSet* result1 = GraphComputeMinDominatingSet(g);
         clock_t fim = clock();
-        double tempo_gasto = (double)(fim - inicio) / CLOCKS_PER_SEC;
+        double tempo_normal = (double)(fim - inicio) / CLOCKS_PER_SEC;
 
-        printf("%d;%f\n", n, tempo_gasto);
+        // Medir Tempo 2 (Pesos)
+        inicio = clock();
+        IndicesSet* result2 = GraphComputeMinWeightDominatingSet(g);
+        fim = clock();
+        double tempo_pesos = (double)(fim - inicio) / CLOCKS_PER_SEC;
 
-        IndicesSetDestroy(&result);
+        printf("%d;%f;%f\n", n, tempo_normal, tempo_pesos);
+
+        IndicesSetDestroy(&result1);
+        IndicesSetDestroy(&result2);
         GraphDestroy(&g);
     }
     return 0;
