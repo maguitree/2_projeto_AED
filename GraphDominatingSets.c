@@ -142,7 +142,7 @@ IndicesSet* GraphComputeMinDominatingSet(const Graph* g) {
 }
 
 // Helper function
-static void _minWeightDomRecursive(const Graph* g, int* all_vertices_ids, int numVertices, 
+static void _minWeightDomRecursive(const Graph* g, int* all_vertices_ids, double* weightsArray, int numVertices, 
                                    int currentIdx, IndicesSet* currentSet, 
                                    double currentWeight, double* minWeight, 
                                    IndicesSet** bestSet) {
@@ -167,16 +167,16 @@ static void _minWeightDomRecursive(const Graph* g, int* all_vertices_ids, int nu
   }
 
   int vID = all_vertices_ids[currentIdx];
-  double vWeight = GraphGetVertexWeight(g, vID);
+  double vWeight = weightsArray[vID];
 
   // Call recursively (include current vertex)
   IndicesSetAdd(currentSet, vID);
-  _minWeightDomRecursive(g, all_vertices_ids, numVertices, currentIdx + 1, 
+  _minWeightDomRecursive(g, all_vertices_ids, weightsArray, numVertices, currentIdx + 1, 
                          currentSet, currentWeight + vWeight, minWeight, bestSet);
 
   // Call recursively (don't include current vertex)
   IndicesSetRemove(currentSet, vID);
-  _minWeightDomRecursive(g, all_vertices_ids, numVertices, currentIdx + 1, 
+  _minWeightDomRecursive(g, all_vertices_ids, weightsArray, numVertices, currentIdx + 1, 
                          currentSet, currentWeight, minWeight, bestSet);
 }
 
@@ -212,8 +212,10 @@ IndicesSet* GraphComputeMinWeightDominatingSet(const Graph* g) {
   double minWeight = totalWeight;
   IndicesSet* currentSet = IndicesSetCreateEmpty(GraphGetVertexRange(g));
 
+  double *weightsArray = GraphComputeVertexWeights(g);
+
   // Call function
-  _minWeightDomRecursive(g, all_vertices_ids, numVertices, 0, currentSet, 0.0, &minWeight, &bestSet);
+  _minWeightDomRecursive(g, all_vertices_ids, weightsArray, numVertices, 0, currentSet, 0.0, &minWeight, &bestSet);
 
   // Free pointers
   free(all_vertices_ids);

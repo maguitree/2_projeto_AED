@@ -263,7 +263,7 @@ Graph* GraphGetSubgraph(const Graph* g, IndicesSet* vertSet) {
   Graph* new = GraphCreateEmpty(g->indicesRange, g->isDigraph, g->isWeighted);
 
   // Add Vertex if in vertSet
-  for (uint16_t i = 0; i < g->indicesRange; i++) {
+  for (unsigned int i = 0; i < g->indicesRange; i++) {
     if (IndicesSetContains(vertSet, i)) GraphAddVertex(new, i);
   }
 
