@@ -191,12 +191,14 @@ IndicesSet* GraphComputeMinWeightDominatingSet(const Graph* g) {
   assert(g != NULL);
   assert(GraphIsDigraph(g) == 0);
 
-  // Get number of vertices
   int numVertices = GraphGetNumVertices(g);
   int* all_vertices_ids = (int*)malloc(numVertices * sizeof(int));
   
-  // Get set with all vertices
   IndicesSet* allVerticesSet = GraphGetSetVertices(g);
+  
+  // Get array with weights
+  double *weightsArray = GraphComputeVertexWeights(g);
+
   int v = IndicesSetGetFirstElem(allVerticesSet);
   double totalWeight = 0;
   int i = 0;
@@ -204,7 +206,9 @@ IndicesSet* GraphComputeMinWeightDominatingSet(const Graph* g) {
   // Calculate total weight
   while (v != -1) {
     all_vertices_ids[i++] = v;
-    totalWeight += GraphGetVertexWeight(g, v);
+    if (weightsArray[v] != -1.0) {
+        totalWeight += weightsArray[v];
+    }
     v = IndicesSetGetNextElem(allVerticesSet);
   }
 
@@ -212,15 +216,15 @@ IndicesSet* GraphComputeMinWeightDominatingSet(const Graph* g) {
   double minWeight = totalWeight;
   IndicesSet* currentSet = IndicesSetCreateEmpty(GraphGetVertexRange(g));
 
-  double *weightsArray = GraphComputeVertexWeights(g);
-
-  // Call function
+  // Call the recursive search
   _minWeightDomRecursive(g, all_vertices_ids, weightsArray, numVertices, 0, currentSet, 0.0, &minWeight, &bestSet);
 
-  // Free pointers
+  // Clean up
   free(all_vertices_ids);
+  free(weightsArray); 
   IndicesSetDestroy(&allVerticesSet);
   IndicesSetDestroy(&currentSet);
 
   return bestSet;
 }
+
