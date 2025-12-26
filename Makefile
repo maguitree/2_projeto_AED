@@ -5,7 +5,7 @@
 
 CFLAGS += -g -Wall -Wextra
 
-TARGETS = TestDominatingSets TestGraphBasics TestIndicesSet TestPerformance
+TARGETS = TestDominatingSets TestGraphBasics TestIndicesSet TestPerformance TestGraphComplex
 
 all: $(TARGETS)
 
@@ -19,6 +19,9 @@ TestGraphBasics: TestGraphBasics.o Graph.o SortedList.o \
 TestIndicesSet: TestIndicesSet.o IndicesSet.o instrumentation.o
 
 TestPerformance: TestPerformance.o Graph.o \ GraphDominatingSets.o SortedList.o \
+  IndicesSet.o instrumentation.o
+
+TestGraphComplex: TestGraphComplex.o Graph.o SortedList.o \
   IndicesSet.o instrumentation.o
 
 # Dependencies of source files
