@@ -83,6 +83,9 @@ int GraphIsDominatingSet(const Graph* g, IndicesSet* vertSet) {
 
 static void _minDomRecursive(const Graph* g, int* all_vertices_ids, int numVertices, 
                              int currentIdx, IndicesSet* currentSet, IndicesSet** bestSet) {
+
+  // Count recursive calls
+  InstrCount[0]++;
   
   if (IndicesSetGetNumElems(currentSet) >= IndicesSetGetNumElems(*bestSet)) {
     return;
@@ -94,6 +97,8 @@ static void _minDomRecursive(const Graph* g, int* all_vertices_ids, int numVerti
         return;
     }
 
+    // Count set comparison
+    InstrCount[1]++;
     if (GraphIsDominatingSet(g, currentSet)) {
       IndicesSetDestroy(bestSet);
       *bestSet = IndicesSetCreateCopy(currentSet);
@@ -147,6 +152,9 @@ static void _minWeightDomRecursive(const Graph* g, int* all_vertices_ids, double
                                    double currentWeight, double* minWeight, 
                                    IndicesSet** bestSet) {
   
+  // Count recursive calls
+  InstrCount[0]++;
+
   // Discard if current weight is bigger or equal to the best weight
   if (currentWeight >= *minWeight) {
     return;
@@ -157,6 +165,8 @@ static void _minWeightDomRecursive(const Graph* g, int* all_vertices_ids, double
     // Discard empty set
     if (IndicesSetIsEmpty(currentSet)) return;
 
+    // Count set comparisons
+    InstrCount[1]++;
     // If current set is dominating, it's the best one
     if (GraphIsDominatingSet(g, currentSet)) {
       *minWeight = currentWeight;
